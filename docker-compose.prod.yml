@@ -1,0 +1,50 @@
+version: '3.8'
+
+services:
+  backend:
+    image: ghcr.io/madutech7/legume_back:main
+    container_name: legume_backend_prod
+    restart: always
+    ports:
+      - "3000:3000"
+    env_file:
+      - .env
+    depends_on:
+      - postgres
+      - redis
+    networks:
+      - legume_network
+
+  postgres:
+    image: postgres:15-alpine
+    container_name: legume_postgres_prod
+    restart: always
+    environment:
+      POSTGRES_USER: ${DB_USERNAME:-postgres}
+      POSTGRES_PASSWORD: ${DB_PASSWORD}
+      POSTGRES_DB: ${DB_NAME:-legumedb}
+    ports:
+      - "5432:5432"
+    volumes:
+      - postgres_prod_data:/var/lib/postgresql/data
+    networks:
+      - legume_network
+
+  redis:
+    image: redis:7-alpine
+    container_name: legume_redis_prod
+    restart: always
+    ports:
+      - "6379:6379"
+    volumes:
+      - redis_prod_data:/data
+    networks:
+      - legume_network
+
+networks:
+  legume_network:
+    driver: bridge
+
+volumes:
+  postgres_prod_data:
+  redis_prod_data:
